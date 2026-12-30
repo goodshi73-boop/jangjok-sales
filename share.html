@@ -41,7 +41,9 @@ window.jjUnlock = function () {
         '<div style="font-size:18px;font-weight:800;color:#1F3864;margin-bottom:4px;">' + E.title + '</div>' +
         '<div style="font-size:12px;color:#777;margin-bottom:18px;">비밀번호를 넣어야 매출을 볼 수 있습니다.</div>' +
         '<input id="jjPw" type="password" autocomplete="current-password" placeholder="비밀번호" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1.5px solid #c9d3e3;border-radius:10px;outline:none;">' +
-        '<label style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:#555;margin:12px 0;"><input id="jjRem" type="checkbox" checked> 이 기기에서 기억하기</label>' +
+        '<div style="display:flex;justify-content:center;gap:18px;font-size:12px;color:#555;margin:12px 0;">' +
+        '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="jjShow" type="checkbox"> 비밀번호 보기</label>' +
+        '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="jjRem" type="checkbox" checked> 이 기기에서 기억하기</label></div>' +
         '<button id="jjGo" style="width:100%;padding:12px;font-size:15px;font-weight:700;color:#fff;background:#7B1E3A;border:none;border-radius:10px;cursor:pointer;">열기</button>' +
         '<div id="jjMsg" style="min-height:18px;font-size:12px;color:#C00000;margin-top:10px;"></div></div>';
       document.body.appendChild(ov);
@@ -56,6 +58,7 @@ window.jjUnlock = function () {
           ov.remove(); resolve();
         } catch (e) { msg.style.color = '#C00000'; msg.textContent = '비밀번호가 맞지 않습니다.'; go.disabled = false; pw.select(); }
       }
+      document.getElementById('jjShow').onchange = function () { pw.type = this.checked ? 'text' : 'password'; pw.focus(); };
       go.onclick = submit;
       pw.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
       setTimeout(function () { pw.focus(); }, 50);
