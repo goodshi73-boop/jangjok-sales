@@ -1255,15 +1255,19 @@ function renderTable() {
 
   let html = '<thead>';
   // 연도 헤더 (선택 기간 기준)
-  const m25 = periodMonths.filter(m=>m.startsWith('2025')).length;
-  const m26 = periodMonths.filter(m=>m.startsWith('2026')).length;
-  const yr25head = m25 > 0 ? `<th class="yr25" colspan="${m25}">2025년</th>` : '';
-  const yr26head = m26 > 0 ? `<th class="yr26" colspan="${m26}">2026년</th>` : '';
-  html += `<tr><th class="store-col" rowspan="2">매장명</th>${yr25head}${yr26head}<th class="sum-col" rowspan="2">합계</th></tr>`;
+  // 연도별로 묶기 (어느 해에서 시작하든 맞게)
+  const yrGroups = [];
+  periodMonths.forEach(m => { const y = m.slice(0, 4); if (!yrGroups.length || yrGroups[yrGroups.length - 1].y !== y) yrGroups.push({ y: y, n: 0 }); yrGroups[yrGroups.length - 1].n++; });
+  const yrCls = y => (yrGroups.findIndex(g => g.y === y) % 2 === 0) ? 'yr25' : 'yr26';
+  const yrEnd = {};
+  let yrAcc = 0;
+  yrGroups.forEach((g, gi) => { yrAcc += g.n; if (gi < yrGroups.length - 1) yrEnd[yrAcc - 1] = true; });
+  const yrHeads = yrGroups.map(g => `<th class="${yrCls(g.y)}" colspan="${g.n}">${g.y}년</th>`).join('');
+  html += `<tr><th class="store-col" rowspan="2">매장명</th>${yrHeads}<th class="sum-col" rowspan="2">합계</th></tr>`;
   html += '<tr>';
   periodMonths.forEach((m, mi) => {
-    const cls = m.startsWith('2025') ? 'yr25' : 'yr26';
-    const endCls = (mi === m25 - 1) ? ' yr-end' : '';
+    const cls = yrCls(m.slice(0, 4));
+    const endCls = yrEnd[mi] ? ' yr-end' : '';
     html += `<th class="${cls}${endCls}">${m.slice(5)}월</th>`;
   });
   html += '</tr></thead><tbody>';
@@ -1279,7 +1283,7 @@ function renderTable() {
     periodMonths.forEach((m, mi) => {
       const v = getVal(store, m, metric);
       const hc = heatClass(v, colVals[m], metric);
-      const endCls = (mi === m25 - 1) ? ' yr-end' : '';
+      const endCls = yrEnd[mi] ? ' yr-end' : '';
       html += `<td class="${hc}${endCls}">${fmt(v, metric)}</td>`;
       if (v !== null) { rowSum += v; rowCount++; if(colTotals[m] !== undefined) colTotals[m] += v; grandTotal += v; }
     });
@@ -1289,7 +1293,7 @@ function renderTable() {
 
   html += '</tbody><tfoot><tr><td class="store-col">월 합계</td>';
   periodMonths.forEach((m, mi) => {
-    const endCls = (mi === m25 - 1) ? ' yr-end' : '';
+    const endCls = yrEnd[mi] ? ' yr-end' : '';
     html += `<td class="${endCls}">${colTotals[m] > 0 ? fmt(colTotals[m], metric) : '-'}</td>`;
   });
   html += `<td class="sum-col">${fmt(grandTotal, metric)}</td></tr></tfoot>`;
