@@ -1,7 +1,7 @@
 {
  "id": "jj-sales-share",
- "name": "장족의발전 매출 대시보드 (전달용)",
- "short_name": "장족 매출(전달)",
+ "name": "브랜드별 매출관리 (관리자용)",
+ "short_name": "매출관리(관리자)",
  "start_url": "./share.html",
  "scope": "./",
  "display": "standalone",
